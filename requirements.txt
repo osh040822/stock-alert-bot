@@ -1,0 +1,5 @@
+requests>=2.31
+feedparser>=6.0
+PyYAML>=6.0
+yfinance>=0.2.54
+tzdata  # 윈도우에서 시간대 정보용
