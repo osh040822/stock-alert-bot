@@ -943,7 +943,9 @@ class App:
         elif cmd == "/status":
             up = int(time.time() - self.started)
             muted = self.state.get("muted_until", 0)
-            lines = [f"🟢 실행 {up // 3600}시간 {up % 3600 // 60}분째",
+            mode = "☁️ GitHub Actions 모드 (약 5분 주기)" if getattr(self.args, "once", False) \
+                else f"🟢 실행 {up // 3600}시간 {up % 3600 // 60}분째"
+            lines = [mode,
                      f"감시 종목 {len(self.stocks())}개 + 지표 {len(self.cfg.get('macro', []))}개",
                      f"지난 24시간 알림 {self.state.count_sent(time.time() - 86400)}건",
                      f"AI 필터: {'켜짐' if self.llm.enabled else '꺼짐'}"]
@@ -1000,7 +1002,11 @@ class App:
     def run_once(self) -> None:
         for name, _, fn in self.tasks:
             self.run_task(name, fn)
+        # 실행 사이(5분 남짓)에 보낸 명령도 처리하도록 기준 시각을 지난 실행 시점으로
+        last = self.state.get("last_once_ts")
+        self.started = (last + 120) if last else time.time()
         self.poll_commands()
+        self.state.set("last_once_ts", time.time())
         self.heartbeat()
         self.state.prune()
 
